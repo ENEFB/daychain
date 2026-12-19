@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#9E0117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Day Chain">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Day Chain</title>
+<style>
+:root{--bg:#9E0117;--well:#810010;--ink:#fff;--dim:rgba(255,255,255,.74);--faint:rgba(255,255,255,.18);--gold:#FFD57B}
+@media(prefers-color-scheme:dark){:root{--bg:#69040D;--well:#4F0107}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.pages{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 20px) 20px 28px}
+.in{max-width:560px;margin:0 auto}
+nav{display:flex;padding:6px 20px calc(env(safe-area-inset-bottom) + 6px);background:var(--well)}
+.tab{flex:1;height:44px;background:none;border:0;color:var(--dim);font-weight:600;position:relative}
+.tab.act{color:var(--gold)}
+.tab::after{content:"";position:absolute;left:30%;right:30%;top:0;height:3px;border-radius:3px;background:var(--gold);transform:scaleX(0);transition:transform .3s}
+.tab.act::after{transform:scaleX(1)}
+.dim{color:var(--dim)}
+.day{font-size:56px;font-weight:800;line-height:1.05;display:flex;align-items:center;gap:10px}
+.title{font-size:34px;font-weight:800;line-height:1.1}
+.seal{width:34px;height:34px;color:var(--gold);animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.chain{display:flex;margin:16px 0 8px}
+.link{flex:1;min-width:0;height:44px;margin-left:-10px;border:3px solid var(--faint);border-radius:22px;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--dim);animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.link:first-child{margin-left:0}
+.link.done{border-color:var(--gold);color:var(--gold)}
+.link.live{border:3px dashed var(--gold);color:var(--ink)}
+.link.miss{border-color:rgba(255,255,255,.42)}
+@keyframes pop{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+.bar{display:flex;align-items:center;gap:8px;margin:18px 0 4px;overflow-x:auto;scrollbar-width:none}
+.bar::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--faint);background:none;font-size:15px;font-weight:600;transition:background .2s,color .2s}
+.chip.act{background:var(--gold);border-color:var(--gold);color:#3A0008}
+.chip.sm{height:32px;font-size:13px}
+.chip.edit{margin-left:auto;color:var(--gold);border-color:transparent}
+h3{font-size:13px;font-weight:600;margin:20px 0 2px;color:var(--dim)}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:6px 0;background:none;border:0;text-align:left}
+.row .name{flex:1;min-width:0;transition:color .25s}
+.row .sub{display:block;font-size:13px;color:var(--dim)}
+.row.on .name{color:var(--dim)}
+.ring{flex:none;width:30px;height:30px;transition:transform .15s}
+.row:active .ring{transform:scale(.88)}
+.ring circle{fill:none;stroke:var(--dim);stroke-width:2;transition:fill .25s,stroke .25s}
+.ring path{fill:none;stroke:#3A0008;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .08s}
+.on .ring circle{fill:var(--gold);stroke:var(--gold)}
+.on .ring path{stroke-dashoffset:0}
+.just .ring{animation:bounce .45s}
+@keyframes bounce{40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.del{flex:none;width:36px;height:36px;border-radius:18px;border:0;background:var(--well);color:var(--gold);font-size:20px;line-height:1}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid var(--faint);background:var(--well);padding:0 12px;outline:0}
+.add input::placeholder{color:var(--dim)}
+.add input:focus{border-color:var(--gold)}
+.btn{height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--gold);color:#3A0008;font-weight:700}
+.wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.meter{height:10px;border-radius:5px;background:var(--faint);margin:14px 0 4px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:5px;background:var(--gold);transition:width .5s cubic-bezier(.3,1.2,.5,1)}
+.empty{padding:18px 0;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="pages" id="pages">
+  <section class="page" id="pToday"><div class="in">
+    <div id="thead"></div>
+    <div class="bar" id="tbar"></div>
+    <div id="tlist"></div>
+    <div id="tedit"></div>
+  </div></section>
+  <section class="page" id="pHabits"><div class="in">
+    <div class="dim" id="hdate"></div>
+    <div class="title">Habits</div>
+    <div class="dim" id="hcount"></div>
+    <div class="meter"><i id="hmeter"></i></div>
+    <div id="hlist"></div>
+    <div class="bar"><button class="chip edit" id="hedit"></button></div>
+    <div id="hadd"></div>
+  </div></section>
+</div>
+<nav><button class="tab act">Today</button><button class="tab">Habits</button></nav>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const KEY = "daychain.v1", D = 864e5, NS = "http://www.w3.org/2000/svg";
+const START = Date.UTC(2026, 11, 15) / D;               // Day 1 = Dec 15, 2026, so Dec 18 is Day 4
+const num = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / D;
+const dateOf = n => new Date(n * D);
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+// Templates: the to-do list each day starts from. Editable in the app.
+const TEMPLATES = [
+  { name: "Daily", tasks: ["Make the bed", "Drink 2 L of water", "Work out 30 min", "Read 20 pages", "Plan tomorrow"] },
+  { name: "Study", tasks: ["Review notes", "Two focus blocks", "Practice problems", "Walk 20 min", "Phone off by 23:00"] },
+  { name: "Rest", tasks: ["Sleep in", "Walk outside", "Call family", "Tidy my room"] },
+];
+const BUILD = ["Drink water", "Work out", "Read 20 min", "Meditate 10 min", "Walk 8,000 steps", "Sleep by 23:00", "Write a journal", "Stretch", "Eat vegetables",
+  "Study 1 hour", "Take vitamins", "Floss", "Cold shower", "Practice a skill", "Write 3 gratitudes", "Call a friend", "Save money", "Wake up at 7:00"];
+const QUIT = ["No junk food", "No doomscrolling", "No sugary drinks", "No phone in bed", "No snoozing", "No late snacks", "No smoking", "No vaping",
+  "No alcohol", "No caffeine after 14:00", "No nail biting", "No impulse buying", "No gaming binge", "No swearing", "No complaining"];
+const mkHabit = (name, kind) => ({ id: slug(name), name, kind });
+const defaults = () => ({ first: num(new Date()), tpl: 0, templates: structuredClone(TEMPLATES), log: {}, h: {},
+  habits: [...BUILD.slice(0, 9).map(n => mkHabit(n, "build")), ...QUIT.slice(0, 6).map(n => mkHabit(n, "quit"))] });
+const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.templates && s.habits && s.first) return s; } catch {} return defaults(); };
+let S = load(), today = num(new Date());
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const ui = { et: false, eh: false };
+
+const h = (tag, a = {}, ...kids) => { const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(a)) k === "class" ? (e.className = v) : k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v);
+  e.append(...kids.flat().filter(c => c != null && c !== false)); return e; };
+const ring = () => { const s = h("span"); s.innerHTML = '<svg class="ring" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13"/><path d="M9 15.5l4.2 4.2 8-9.4"/></svg>'; return s.firstChild; };
+const seal = () => { const s = h("span", { class: "seal", "aria-label": "All tasks done" });
+  s.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.3l3.4 3.4 6.6-7.2" fill="none" stroke="#3A0008" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return s; };
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+
+// Tasks. Each day keeps its own snapshot of the list, so editing a template never rewrites the past.
+const mk = d => (S.log[d] ??= { t: S.tpl, tasks: [...S.templates[S.tpl].tasks], d: [] });
+const doneN = e => e.tasks.filter(x => e.d.includes(x)).length;
+// Days before the first run count as done, so the chain starts where you say you are.
+const share = d => d < START ? null : d < S.first ? 1 : S.log[d]?.tasks.length ? doneN(S.log[d]) / S.log[d].tasks.length : 0;
+const ticked = (id, d) => (S.h[id] ?? []).includes(d);
+const streak = id => { let n = 0, d = ticked(id, today) ? today : today - 1; while (ticked(id, d) && n < 3660) { n++; d--; } return n; };
+
+function countUp(el, to) { const t0 = performance.now(), from = Math.max(1, to - 3);
+  const step = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+
+let firstRender = true;
+function renderHead(popToday) {
+  const n = today - START + 1, e = mk(today), left = e.tasks.length - doneN(e), all = e.tasks.length > 0 && !left, first = Math.floor((n - 1) / 7) * 7;
+  const links = Array.from({ length: 7 }, (_, i) => { const d = START + first + i, s = share(d), cls = d > today ? "" : s === 1 ? "done" : d === today ? "live" : "miss";
+    const anim = firstRender || (popToday && d === today);
+    return h("div", { class: "link " + cls, style: anim ? `animation-delay:${firstRender ? i * 60 : 0}ms` : "animation:none", "aria-label": "Day " + (d - START + 1) + (cls === "done" ? ", complete" : "") }, String(d - START + 1)); });
+  const numEl = h("span", {}, String(n));
+  $("#thead").replaceChildren(h("div", { class: "dim" }, dateOf(today).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" })),
+    h("div", { class: "day" }, "Day ", numEl, all ? seal() : null),
+    h("div", { class: "dim" }, e.tasks.length ? all ? "All done, day complete" : plural(left, "task") + " left" : "No tasks in this list"),
+    h("div", { class: "chain" }, links));
+  if (firstRender) countUp(numEl, n);
+  firstRender = false;
+}
+
+function renderTBar() {
+  $("#tbar").replaceChildren(...S.templates.map((t, i) => h("button", { class: "chip" + (i === S.tpl ? " act" : ""), onclick: () => switchTpl(i) }, t.name)),
+    h("button", { class: "chip edit", onclick: () => { ui.et = !ui.et; renderToday(); } }, ui.et ? "Done" : "Edit"));
+}
+function switchTpl(i) { const e = mk(today); S.tpl = i; e.t = i; e.tasks = [...S.templates[i].tasks]; e.d = []; save(); renderToday(); }
+function renderTList() {
+  const e = mk(today), L = $("#tlist");
+  if (!e.tasks.length) { L.replaceChildren(h("div", { class: "empty" }, "Nothing here yet. Tap Edit to add tasks.")); return; }
+  L.replaceChildren(...e.tasks.map((name, i) => { const on = e.d.includes(name);
+    if (ui.et) return h("div", { class: "row" }, ring(), h("span", { class: "name" }, name), h("button", { class: "del", "aria-label": "Remove " + name, onclick: () => removeTask(i) }, "×"));
+    const row = h("button", { class: "row" + (on ? " on" : ""), "aria-pressed": on, onclick: () => tick(name, row) }, ring(), h("span", { class: "name" }, name));
+    return row; }));
+}
+function tick(name, row) { const e = mk(today), was = e.d.includes(name);
+  e.d = e.d.filter(x => x !== name); if (!was) e.d.push(name);
+  row.classList.toggle("on", !was); row.setAttribute("aria-pressed", !was); row.classList.remove("just");
+  if (!was) { void row.offsetWidth; row.classList.add("just"); }
+  save(); renderHead(!was && doneN(e) === e.tasks.length); }
+function removeTask(i) { const e = mk(today), name = e.tasks[i]; e.tasks.splice(i, 1); e.d = e.d.filter(x => x !== name);
+  S.templates[S.tpl].tasks = S.templates[S.tpl].tasks.filter(x => x !== name); save(); renderToday(); }
+function renderTEdit() {
+  const E = $("#tedit"); if (!ui.et) { E.replaceChildren(); return; }
+  const input = h("input", { placeholder: "New task", maxlength: 60, enterkeyhint: "done" }), cur = S.templates[S.tpl];
+  const add = () => { const v = input.value.trim(), e = mk(today); if (!v || e.tasks.includes(v)) return; e.tasks.push(v); cur.tasks.push(v); save(); renderToday(); };
+  input.addEventListener("keydown", ev => ev.key === "Enter" && add());
+  E.replaceChildren(h("div", { class: "add" }, input, h("button", { class: "btn", onclick: add }, "Add")),
+    h("div", { class: "wrap" },
+      h("button", { class: "chip sm", onclick: () => { const v = (prompt("Name for the new list") || "").trim().slice(0, 20); if (!v) return; S.templates.push({ name: v, tasks: [] }); switchTpl(S.templates.length - 1); } }, "+ New list"),
+      h("button", { class: "chip sm", onclick: () => { const v = (prompt("Rename this list", cur.name) || "").trim().slice(0, 20); if (v) { cur.name = v; save(); renderToday(); } } }, "Rename list"),
+      S.templates.length > 1 ? h("button", { class: "chip sm", onclick: () => { if (!confirm("Delete the list " + cur.name + "?")) return; S.templates.splice(S.tpl, 1); switchTpl(0); } }, "Delete list") : null));
+}
+function renderToday(popToday) { renderHead(popToday); renderTBar(); renderTList(); renderTEdit(); }
+
+// Habits
+function renderHabits() {
+  $("#hdate").textContent = dateOf(today).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
+  $("#hedit").textContent = ui.eh ? "Done" : "Add or remove habits"; $("#hedit").onclick = () => { ui.eh = !ui.eh; renderHabits(); };
+  const kids = [];
+  for (const [kind, title, word] of [["build", "Habits to build", "streak"], ["quit", "Habits to quit", "clean"]]) {
+    const list = S.habits.filter(x => x.kind === kind); kids.push(h("h3", {}, title + " · " + list.length));
+    if (!list.length) kids.push(h("div", { class: "empty" }, "None yet."));
+    for (const x of list) { const on = ticked(x.id, today), s = h("span", { class: "sub" });
+      const label = () => { const n = streak(x.id); s.textContent = n ? plural(n, "day") + " " + word : kind === "build" ? "No streak yet" : "Start today"; }; label();
+      const body = [ring(), h("span", { class: "name" }, x.name, s)];
+      if (ui.eh) kids.push(h("div", { class: "row" }, ...body, h("button", { class: "del", "aria-label": "Remove " + x.name, onclick: () => { S.habits = S.habits.filter(y => y !== x); delete S.h[x.id]; save(); renderHabits(); } }, "×")));
+      else { const row = h("button", { class: "row" + (on ? " on" : ""), "aria-pressed": on, onclick: () => {
+          const was = ticked(x.id, today); S.h[x.id] = (S.h[x.id] ?? []).filter(d => d !== today); if (!was) S.h[x.id].push(today);
+          row.classList.toggle("on", !was); row.setAttribute("aria-pressed", !was); row.classList.remove("just"); if (!was) { void row.offsetWidth; row.classList.add("just"); }
+          label(); save(); meter(); } }, ...body); kids.push(row); } } }
+  $("#hlist").replaceChildren(...kids); meter(); renderHAdd();
+}
+function meter() { const n = S.habits.filter(x => ticked(x.id, today)).length, m = S.habits.length;
+  $("#hcount").textContent = m ? n + " of " + m + " done today" : "No habits yet"; $("#hmeter").style.width = m ? Math.max(n ? 2 : 0, 100 * n / m) + "%" : "0"; }
+function renderHAdd() {
+  const A = $("#hadd"); if (!ui.eh) { A.replaceChildren(); return; }
+  let kind = "build"; const input = h("input", { placeholder: "Your own habit", maxlength: 40, enterkeyhint: "done" });
+  const seg = ["build", "quit"].map(k => h("button", { class: "chip sm" + (k === kind ? " act" : ""), onclick: () => { kind = k; seg.forEach((b, j) => b.classList.toggle("act", ["build", "quit"][j] === k)); } }, k === "build" ? "Build" : "Quit"));
+  const addH = (name, k) => { name = name.trim(); if (!name || S.habits.some(y => y.id === slug(name))) return; S.habits.push(mkHabit(name, k)); save(); renderHabits(); };
+  input.addEventListener("keydown", ev => ev.key === "Enter" && addH(input.value, kind));
+  const sugg = (title, names, k) => { const left = names.filter(n => !S.habits.some(y => y.id === slug(n)));
+    return left.length ? [h("h3", {}, title), h("div", { class: "wrap" }, left.map(n => h("button", { class: "chip sm", onclick: () => addH(n, k) }, "+ " + n)))] : []; };
+  A.replaceChildren(h("div", { class: "wrap" }, ...seg), h("div", { class: "add" }, input, h("button", { class: "btn", onclick: () => addH(input.value, kind) }, "Add")),
+    ...sugg("Ideas to build", BUILD, "build"), ...sugg("Ideas to quit", QUIT, "quit"));
+}
+
+const pages = $("#pages"), tabs = [...document.querySelectorAll(".tab")];
+tabs.forEach((t, i) => t.addEventListener("click", () => pages.scrollTo({ left: i * pages.clientWidth, behavior: "smooth" })));
+pages.addEventListener("scroll", () => { const i = Math.round(pages.scrollLeft / pages.clientWidth); tabs.forEach((t, j) => t.classList.toggle("act", i === j)); }, { passive: true });
+document.addEventListener("visibilitychange", () => { if (document.hidden) return; const n = num(new Date()); if (n !== today) { today = n; renderToday(); renderHabits(); } });
+renderToday(); renderHabits(); save();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
